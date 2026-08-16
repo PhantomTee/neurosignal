@@ -3,14 +3,14 @@ import plotly.graph_objects as go
 
 from eeg_data import generate_synthetic_eeg, load_csv_eeg
 from signal_processing import analyze
-from llm_client import FeatherlessClient, DEFAULT_MODEL
+from llm_client import LLMClient, PROVIDERS, DEFAULT_PROVIDER
 
 st.set_page_config(page_title="NeuroSignal", layout="wide")
 st.title("NeuroSignal — grounded AI interpretation of EEG data")
 st.caption(
     "A deterministic signal-processing pipeline extracts band-power features and "
-    "flags anomalous windows; a Featherless.ai model narrates only what the "
-    "pipeline computed. Research/educational tool — not a diagnostic device."
+    "flags anomalous windows; an LLM (Featherless.ai, OpenRouter, or Groq) narrates "
+    "only what the pipeline computed. Research/educational tool — not a diagnostic device."
 )
 
 with st.sidebar:
@@ -27,9 +27,14 @@ with st.sidebar:
     window_s = st.slider("Window size (s)", 1.0, 10.0, 4.0, step=0.5)
     z_threshold = st.slider("Anomaly z-threshold", 1.0, 5.0, 2.5, step=0.1)
 
-    st.header("Featherless.ai")
-    api_key = st.text_input("API key", type="password", help="Or set FEATHERLESS_API_KEY env var")
-    model = st.text_input("Model", value=DEFAULT_MODEL)
+    st.header("LLM provider")
+    provider = st.selectbox(
+        "Provider", list(PROVIDERS.keys()), index=list(PROVIDERS.keys()).index(DEFAULT_PROVIDER)
+    )
+    cfg = PROVIDERS[provider]
+    st.caption(f"Free key (no card needed for OpenRouter): {cfg['signup_url']}")
+    api_key = st.text_input("API key", type="password", help=f"Or set {cfg['env_var']} env var")
+    model = st.text_input("Model", value=cfg["default_model"])
 
 if "history" not in st.session_state:
     st.session_state.history = []
@@ -86,10 +91,10 @@ if summary["anomalous_windows"]:
     st.dataframe(summary["anomalous_windows"], use_container_width=True)
 
 # --- LLM report ---
-st.subheader("AI interpretation (Featherless.ai)")
+st.subheader(f"AI interpretation ({provider})")
 if st.button("Generate report"):
-    client = FeatherlessClient(api_key=api_key, model=model)
-    with st.spinner("Calling Featherless.ai..."):
+    client = LLMClient(provider=provider, api_key=api_key, model=model)
+    with st.spinner(f"Calling {provider}..."):
         try:
             st.session_state.report = client.generate_report(summary)
         except Exception as e:
@@ -106,7 +111,7 @@ for msg in st.session_state.history:
 question = st.chat_input("Ask a question grounded in the computed features...")
 if question:
     st.session_state.history.append({"role": "user", "content": question})
-    client = FeatherlessClient(api_key=api_key, model=model)
+    client = LLMClient(provider=provider, api_key=api_key, model=model)
     try:
         answer = client.answer_question(summary, st.session_state.history[:-1], question)
     except Exception as e:
