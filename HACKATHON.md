@@ -42,6 +42,16 @@
 - Max 4 people/team, all prize claimants must be on the Devpost roster
 - Broken links / empty repos / private videos = can't be judged, so double-check before submitting
 
+## Our submission progress
+- [x] Project idea: **NeuroSignal** — grounded LLM interpretation of EEG band-power anomalies (Computational Research track)
+- [x] Pipeline built: synthetic + CSV EEG input, Welch PSD band-power extraction, robust anomaly scoring, Featherless.ai-grounded report + chat, Streamlit UI
+- [x] Verified working end-to-end (18 anomalous windows correctly localized around injected synthetic burst)
+- [x] Public repo pushed: https://github.com/PhantomTee/neurosignal
+- [ ] Get a real Featherless.ai API key and confirm live LLM report/chat works (currently only tested with pipeline, not the actual API call)
+- [ ] Record <3 min demo video (show raw traces -> anomaly chart -> generated report -> live chat Q&A)
+- [ ] Write/paste technical overview into Devpost submission form (README already has the content, may just need pasting in)
+- [ ] Submit on Devpost before deadline
+
 ## Contact
 - Discord (team matching, announcements, Q&A): https://discord.gg/n9xUjhWhPs
 - Email: ayaan.rustagi2010@gmail.com
